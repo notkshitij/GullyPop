@@ -113,6 +113,8 @@ export default function App(){
  {!status&&<div className="city-scroll" aria-hidden="true">
  {[0,1].map(copy=><span key={copy} style={{animationDuration:cityNames.length*3.7+'s'}}>{cityNames.map(name=><em key={name}>{name}</em>)}</span>)}
  </div>}
+ </header>
+ <h1 aria-label="Business Finder">{Array.from('Business Finder.').map((c,i)=><span aria-hidden="true" key={i} style={{animationDelay:(120+i*32)+'ms'}}>{c===' '?'\u00a0':c}</span>)}</h1>
  {!status&&<ul className="city-totals" aria-label={'Business totals for '+city}>
  <li><Utensils/><b>{(totals.Restaurant||0).toLocaleString('en-IN')}</b> Restaurants</li>
  <li><Coffee/><b>{(totals.Cafe||0).toLocaleString('en-IN')}</b> Cafes</li>
@@ -121,8 +123,6 @@ export default function App(){
  <li><GraduationCap/><b>{(totals.College||0).toLocaleString('en-IN')}</b> Colleges</li>
  <li><Landmark/><b>{(totals.University||0).toLocaleString('en-IN')}</b> Universities</li>
  </ul>}
- </header>
- <h1 aria-label="Business Finder">{Array.from('Business Finder.').map((c,i)=><span aria-hidden="true" key={i} style={{animationDelay:(120+i*32)+'ms'}}>{c===' '?'\u00a0':c}</span>)}</h1>
  <section onChange={()=>more(30)}>
  <label><Search/><input type="search" aria-label="Search" placeholder="Name, PIN or institute code" value={q} onChange={e=>search(e.target.value)}/></label>
  <label><Building2/><select aria-label="City" value={city} onChange={e=>{setCity(e.target.value);search('');more(30);setMode("All");selectArea('')}}>{cities.filter(c=>!isEducation||c==='All Rajasthan'||districts.has(c)).map(c=><option key={c} value={c}>{isEducation&&c!=='All Rajasthan'?c+' district':c}</option>)}</select></label>

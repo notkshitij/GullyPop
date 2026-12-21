@@ -9,10 +9,10 @@ button,select{cursor:pointer}
 nav button[aria-pressed=true]:before{content:"";width:8px;height:8px;border-radius:100%;background:#f94137}
 nav a,aside button,.more{background:#262a2d;color:white;padding:12px 20px;border-radius:30px}
 svg{width:17px;height:17px;flex:none;display:inline}
-header{justify-content:space-between;align-items:start;padding:38px 0 25px;font-size:14px;font-weight:500}
+header{align-items:center;gap:clamp(16px,3vw,42px);padding:26px 0 12px;font-size:14px;font-weight:500}
 header div:first-child{font:12px monospace;text-transform:uppercase}
 i{background:repeating-linear-gradient(90deg,#f94137 0 7px,transparent 7px 10px);width:48px;height:25px;transform:skew(-20deg);margin-left:5px}
-h1{font-size:min(13.45vw,219px);font-weight:600;line-height:1;letter-spacing:-.045em;margin:0 0 3vw -.045em;white-space:nowrap}
+h1{font-size:min(13.45vw,219px);font-weight:600;line-height:1;letter-spacing:-.045em;margin:0 0 1.4vw -.045em;white-space:nowrap}
 h1 span,a:hover,button:hover{color:#d72d23}
 nav a:hover,aside button:hover,.more:hover{background:#cc3028;color:white}
 section{padding:12px 20px;background:white;border:1px solid #ccc;border-radius:12px;gap:18px}
@@ -21,7 +21,7 @@ label:first-child{flex:1.6}
 input,label select{min-width:0;width:100%}
 
 aside{justify-content:space-between;margin:36px 0 12px}
-b{font-size:28px;letter-spacing:-1px}
+aside b{font-size:28px;letter-spacing:-1px}
 aside button{background:#c93229}
 button:disabled{opacity:.45}
 footer,small{color:#606366;font-size:13px}
@@ -52,13 +52,13 @@ button[aria-pressed=true] svg{fill:#f94137;color:#f94137}
  nav button{gap:4px}
  strong{font-size:17px;gap:6px}
  img{width:24px}
- header{padding:23px 0;font-size:12px}
+ header{padding:18px 0 10px;font-size:12px}
  header div:first-child{font-size:10px}
  i{width:28px;height:18px}
- h1{margin-bottom:22px}
+ h1{margin-bottom:14px}
  section{font-size:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
  aside{margin-top:24px}
- b{font-size:21px}
+ aside b{font-size:21px}
  aside button{padding:10px 13px;font-size:14px}
  article div{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:16px 0;border-top:1px solid #ddd;border-bottom:none}
  article span{grid-column:1}
@@ -106,7 +106,7 @@ nav em{font-style:normal;display:block;position:relative;clip-path:inset(0 -2px)
 }
 footer a{margin:0;text-decoration:underline}
 .map{display:inline-flex;align-items:center;gap:5px;font-size:14px}
-@media(max-width:600px){b{font-size:17px}aside button{font-size:12px;padding:10px}.map{padding:6px 0}}
+@media(max-width:600px){aside b{font-size:17px}aside button{font-size:12px;padding:10px}.map{padding:6px 0}}
 article a small{font-weight:400;letter-spacing:0} 
 h1 span:nth-child(10){margin-right:.045em}
 
@@ -164,32 +164,12 @@ article .map{display:flex;width:fit-content}
  }
 }
 @media(prefers-reduced-motion:reduce){main *,main *::before,main *::after{transition:none!important;animation:none!important}}
-header{align-items:center}
-.city-totals,.city-totals li{display:flex;align-items:center}
-.city-totals{color:#53585a;font-size:13px}
-.city-totals li{gap:6px;white-space:nowrap}
-.city-totals li+li{border-left:1px solid #d8d8d4;margin-left:20px;padding-left:20px}
-.city-totals b{font-variant-numeric:tabular-nums;color:#262a2d}
-.city-totals svg{color:#d72d23;width:16px;height:16px;margin-right:2px}
-@media(max-width:760px){
- header{flex-direction:column;align-items:stretch;gap:18px}
- .city-totals{font-size:12px;justify-content:space-between}
- .city-totals li{gap:4px}
- .city-totals li+li{margin:0;padding:0;border:0}
-}
-@media(max-width:390px){.city-totals svg{display:none}}
-
-header{gap:clamp(14px,3vw,50px)}
 .city-scroll{display:flex;flex:1;min-width:0;overflow:hidden;gap:0;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .city-scroll span,.city-scroll em{display:flex;align-items:center;flex:none;white-space:nowrap;font-style:normal}
 .city-scroll em:after{content:"✳";color:#f94137;font-size:21px;margin:0 22px}
 @media(prefers-reduced-motion:no-preference){
  .city-scroll span{animation:drift linear infinite}
  .city-scroll:hover span{animation-play-state:paused}
-}
-@media(max-width:960px){
- header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
- .city-totals{grid-column:1/-1;justify-content:space-between}
 }
 @media(max-width:480px){header div:first-child{max-width:51vw}header i{flex-shrink:0;width:30px}.city-scroll em:after{margin:0 13px}}
 @media(prefers-reduced-motion:reduce){.city-scroll{display:none}}
@@ -203,15 +183,35 @@ header{gap:clamp(14px,3vw,50px)}
 @media(max-width:700px){nav{flex-wrap:wrap;min-height:62px;height:auto;padding-block:10px}}
 section label:has(:focus-visible) svg:first-child{outline:2px solid #c93229;outline-offset:3px}
 
-.city-totals{flex-wrap:wrap;row-gap:8px}
-@media(max-width:1250px){
- header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px}
- .city-totals{grid-column:1/-1;justify-content:space-between}
- .city-totals li+li{margin:0;padding:0;border:0}
+
+.city-totals{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+ border-top:1px solid #d8d8d4;padding:clamp(16px,1.7vw,26px) 0;
+ color:#585d60;font-size:13px;font-weight:500
 }
-@media(max-width:800px){
- .city-totals{display:grid;grid-template-columns:repeat(3,auto)}
+.city-totals li{
+ display:grid;grid-template-columns:auto 1fr;align-items:center;
+ gap:3px 9px;padding-inline-start:clamp(12px,2vw,34px);
+ border-left:1px solid #dededb
+}
+.city-totals li:first-child{padding:0;border:0}
+.city-totals b{
+ grid-column:1/-1;grid-row:1;font-size:clamp(22px,2vw,32px);
+ line-height:1.12;letter-spacing:-.04em;color:#262a2d;font-variant-numeric:tabular-nums
+}
+.city-totals svg{width:16px;height:16px;color:#d72d23}
+@media(max-width:850px){
+ .city-totals{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
+ .city-totals li:nth-child(4){padding:0;border:0}
 }
 @media(max-width:540px){
- .city-totals{grid-template-columns:repeat(2,auto)}
+ .city-totals{font-size:12px;row-gap:14px}
+ .city-totals li{gap:3px 5px;padding-left:10px}
+ .city-totals b{font-size:20px}
+ .city-totals svg{width:13px;height:13px}
+}
+@media(max-width:370px){
+ .city-totals li{grid-template-columns:1fr}
+ .city-totals svg{display:none}
+ .city-totals b{font-size:18px}
 }
