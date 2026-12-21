@@ -1,0 +1,84 @@
+@import "tailwindcss";
+body{font:15px/1.35 "Helvetica Neue",Arial,sans-serif;color:#262a2d;background:#fafaf8}
+main{margin:auto;width:min(94%,1530px);padding-bottom:60px}
+nav,strong,nav a,header,header div,section,label,aside,button{display:flex;align-items:center;gap:10px}
+nav{height:80px;border-bottom:1px solid #ccc;gap:28px}
+strong{margin-right:auto;font-size:23px;letter-spacing:-.035em}
+img{width:32px}
+button,select{cursor:pointer}
+nav button[aria-pressed=true]:before{content:"";width:8px;height:8px;border-radius:100%;background:#f94137}
+nav a,aside button,.more{background:#262a2d;color:white;padding:12px 20px;border-radius:30px}
+svg{width:17px;height:17px;flex:none;display:inline}
+header{justify-content:space-between;align-items:start;padding:38px 0 25px;font-size:14px;font-weight:500}
+header div:first-child{font:12px monospace;text-transform:uppercase}
+i{background:repeating-linear-gradient(90deg,#f94137 0 7px,transparent 7px 10px);width:48px;height:25px;transform:skew(-20deg);margin-left:5px}
+h1{font-size:min(13.45vw,219px);font-weight:600;line-height:1;letter-spacing:-.045em;margin:0 0 3vw -.045em;white-space:nowrap}
+h1 span,a:hover,button:hover{color:#d72d23}
+nav a:hover,aside button:hover,.more:hover{background:#cc3028;color:white}
+section{padding:12px 20px;background:white;border:1px solid #ccc;border-radius:12px;gap:18px}
+label{flex:1;border-right:1px solid #ddd;padding:9px 18px 9px 0;min-width:0}
+label:first-child{flex:1.6}
+input,label select{min-width:0;width:100%}
+
+aside{justify-content:space-between;margin:36px 0 12px}
+b{font-size:28px;letter-spacing:-1px}
+aside button{background:#c93229}
+button:disabled{opacity:.45}
+footer,small{color:#606366;font-size:13px}
+footer{margin-bottom:20px}
+footer a{text-decoration:underline;margin-right:8px}
+article div{display:grid;grid-template-columns:30fr 17fr 28fr 20fr 5fr;align-items:center;gap:16px;border-bottom:1px solid #ddd;padding:19px 8px;overflow-wrap:anywhere}
+.head{border-top:1px solid #262a2d;font:12px monospace;text-transform:uppercase;color:#56595b;padding-block:13px}
+article div:not(.head):hover{background:#f2f2ee}
+article div>a{font-weight:550;font-size:18px;letter-spacing:-.5px}
+article a svg{color:#e53c32}
+small,span a{display:block;margin-top:3px}
+span a{text-decoration:underline}
+article button,.head span:last-child{justify-self:end}
+article button{padding:8px}
+button[aria-pressed=true] svg{fill:#f94137;color:#f94137}
+.more,p{margin:32px auto;text-align:center}
+@media(max-width:920px){
+ section{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+ label:first-child{grid-column:1/-1;border-bottom:1px solid #ddd}
+ label{border:none;padding:8px 0}
+ section label:last-child{grid-column:1/-1}
+}
+@media(max-width:700px){
+ nav{height:62px;gap:12px;font-size:13px}
+ nav a span,.head{display:none}
+ nav a{padding:7px;flex:none}
+ nav button,strong{white-space:nowrap;flex:none}
+ nav button{gap:4px}
+ strong{font-size:17px;gap:6px}
+ img{width:24px}
+ header{padding:23px 0;font-size:12px}
+ header div:first-child{font-size:10px}
+ i{width:28px;height:18px}
+ h1{margin-bottom:22px}
+ section{font-size:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ aside{margin-top:24px}
+ b{font-size:21px}
+ aside button{padding:10px 13px;font-size:14px}
+ article div{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:16px 0;border-top:1px solid #ddd;border-bottom:none}
+ article span{grid-column:1}
+ article button{grid-column:2;grid-row:1}
+ article span:first-of-type{font:12px monospace;text-transform:uppercase;color:#b3342c}
+}
+section input[type="search"]:focus {
+  outline: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+section label:has(input[type="search"]:focus) svg {
+  color: #c93229;
+}
+
+.sync{display:flex;gap:14px;align-items:center;margin:0 0 12px;font-size:13px;color:#595959}
+.sync button{flex:none;color:#ae2921;border-bottom:1px solid}
+.map{font-size:12px;color:#ae2921;text-decoration:none}
+h1{overflow:hidden;line-height:1.15;font-size:min(12.65vw,205px)}
+h1 span{display:inline-block;color:inherit}
+h1 span:last-child{color:#f94137}
+nav em{font-style:normal;display:block;position:relative;clip-path:inset(0 -2px)}
