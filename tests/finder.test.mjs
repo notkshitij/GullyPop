@@ -229,3 +229,32 @@ test('data load failure, HTTP errors with JSON body and empty dataset',async t=>
     assert.equal(await p.locator('aside button').isDisabled(),true)
   }
 })
+test('links, map IDs and pin coordinates across the dataset',()=>{
+  assert.equal(new Set(data.map(x=>x.maps)).size,data.length)
+  for(const r of data){
+    const m=new URL(r.maps)
+    assert.equal(m.origin,'https://www.google.com')
+    assert.ok(['/maps','/maps/search/'].includes(m.pathname))
+    if(r.location==='Pin'){
+      const coords=m.searchParams.get('query').split(',').map(Number)
+      assert.equal(coords.length,2)
+      assert.ok(coords[0]>23&&coords[0]<30.3&&coords[1]>69.4&&coords[1]<78.4)
+    }else assert.match(m.searchParams.get('query_place_id')||m.searchParams.get('cid'),/^(Ch[\w-]+|\d+)$/)
+    assert.equal(new URL(r.source).protocol,'https:')
+    if(r.swiggy)assert.equal(new URL(r.swiggy).origin,'https://www.swiggy.com')
+    if(r.zomato)assert.equal(new URL(r.zomato).origin,'https://www.zomato.com')
+  }
+})
+test('both platforms, quoted CSV, formula guard and map navigation without external requests',async t=>{
+  const fixture={...data[0],name:'=SUM(1,2) "Test"',address:'first line,\nsecond line',swiggy:data.find(x=>x.swiggy).swiggy,zomato:data.find(x=>x.zomato).zomato}
+  const p=await page(t,null,{}, {json:[fixture,data[1]]})
+  await p.getByText('Both platforms',{exact:true}).click()
+  await verify(p,[fixture])
+  await checkExport(p,[fixture],fixture.city+'-restaurants.csv')
+  const urls=await p.locator('article a').evaluateAll(links=>links.map(a=>[a.getAttribute('href'),a.target,a.rel]))
+  assert.deepEqual(urls,[fixture.maps,fixture.source,fixture.maps,fixture.swiggy,fixture.zomato].map(u=>[u,'_blank','noreferrer']))
+  await p.context().route('https://www.google.com/**',r=>r.fulfill({body:'Map test'}))
+  const [tab]=await Promise.all([p.waitForEvent('popup'),maps(p).first().click()])
+  assert.equal(tab.url(),fixture.maps)
+  await tab.close()
+})
