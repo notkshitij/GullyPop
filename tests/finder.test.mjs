@@ -104,3 +104,43 @@ test('Ajmer totals, no intermediate counts even with motion, and 13 cafe profile
   assert.match(await p.locator('article p').innerText(),/Bookmark/)
   assert.equal(await count(p).innerText(),'0')
 })
+const modes={
+ 'All listings':()=>true,
+ 'Official branches':x=>x.basis==='Official branch',
+ 'Restaurant profiles':x=>x.basis==='Restaurant profile',
+ 'Cafe profiles':x=>x.basis==='Cafe profile',
+ 'Gym profiles':x=>x.basis==='Gym profile',
+ 'Directory listings':x=>x.basis==='Directory listing',
+ 'Overture Places':x=>x.basis==='Overture Places',
+ 'Seating listed':x=>x.seating,
+ 'Maps business links':x=>x.location==='Business',
+ 'Pins only':x=>x.location==='Pin',
+ 'Swiggy matches':x=>x.swiggy,
+ 'Zomato links':x=>x.zomato,
+ 'Both platforms':x=>x.zomato&&x.swiggy
+}
+test('every available listing filter crossed with each category, statewide and Ajmer',async t=>{
+  const p=await page(t)
+  for(const city of ['All Rajasthan','Ajmer']){
+    await field(p,'City').selectOption(city)
+    for(const category of ['','Restaurant','Cafe','Gym']){
+      await field(p,'Category').selectOption(category)
+      const expected=(city==='Ajmer'?ajmer:data).filter(x=>!category||x.category===category)
+      const buttons=p.locator('.sources button')
+      const names=await buttons.allTextContents()
+      assert.deepEqual(names,category==='Gym'?['All listings','Gym profiles','Overture Places','Pins only']:Object.keys(modes))
+      for(const [i,name] of names.entries()){
+        await buttons.nth(i).click()
+        assert.equal(await buttons.nth(i).getAttribute('aria-pressed'),'true')
+        await verify(p,expected.filter(modes[name]))
+      }
+    }
+  }
+})
+test('full exports include unpaginated rows and gym schema',async t=>{
+  const p=await page(t)
+  for(const c of ['','Gym','Restaurant','Cafe']){
+    await field(p,'Category').selectOption(c)
+    await checkExport(p,data.filter(x=>!c||x.category===c),'Rajasthan-'+(c?c.toLowerCase()+'s':'businesses')+'.csv')
+  }
+})
