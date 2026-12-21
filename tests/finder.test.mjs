@@ -206,3 +206,26 @@ test('keyboard navigation, show more, save, reload, filter saved and unsave',asy
   await p.locator('nav button').first().press('Enter')
   await verify(p,data)
 })
+test('malformed, stale and blocked bookmark storage do not break the app',async t=>{
+  for(const raw of ['bad','null','{}','["unknown-map",null]']){
+    const p=await page(t,()=>{})
+    await p.evaluate(([k,v])=>localStorage.setItem(k,v),[key,raw])
+    await p.reload()
+    await maps(p).first().waitFor({state:'attached'})
+    await p.locator('nav button').last().click()
+    assert.match(await p.locator('article p').innerText(),/Bookmark/)
+    await p.close()
+  }
+  const p=await page(t,()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}}))
+  await p.locator('article button').first().click()
+  assert.match(await p.getByRole('status').innerText(),/temporary/)
+  await p.locator('nav button').last().click()
+  await verify(p,[data[0]])
+})
+test('data load failure, HTTP errors with JSON body and empty dataset',async t=>{
+  for(const [status,json] of [[500,[data[0]]],[200,{error:true}],[200,[]]]){
+    const p=await page(t,null,{}, {status,json})
+    await p.getByText(status===200&&Array.isArray(json)?'Data is not available.':'Unable to load the directory. Please reload.').waitFor()
+    assert.equal(await p.locator('aside button').isDisabled(),true)
+  }
+})
