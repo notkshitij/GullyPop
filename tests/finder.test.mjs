@@ -258,3 +258,27 @@ test('both platforms, quoted CSV, formula guard and map navigation without exter
   assert.equal(tab.url(),fixture.maps)
   await tab.close()
 })
+test('mobile touch controls, all city totals and responsive layout',async t=>{
+  const p=await page(t,null,{hasTouch:true,isMobile:true,viewport:{width:375,height:812}})
+  await p.locator('nav button').last().tap()
+  await verify(p,[])
+  await p.locator('nav button').first().tap()
+  const city=field(p,'City')
+  const cities=[...new Set(data.map(x=>x.city))].sort()
+  assert.deepEqual(await city.locator('option').allTextContents(),['All Rajasthan',...cities])
+  for(const name of cities){
+    await city.selectOption(name)
+    const list=data.filter(x=>x.city===name)
+    assert.equal(await count(p).innerText(),list.length.toLocaleString('en-IN'))
+    assert.deepEqual(await p.locator('.city-totals b').allTextContents(),['Restaurant','Cafe','Gym'].map(c=>list.filter(x=>x.category===c).length.toLocaleString('en-IN')))
+  }
+  await city.selectOption('Ajmer')
+  await field(p,'Category').selectOption('Cafe')
+  await p.getByText('Cafe profiles',{exact:true}).tap()
+  await verify(p,ajmer.filter(x=>x.basis==='Cafe profile'))
+  for(const width of [320,375,390,430,768,1024,1440]){
+    await p.setViewportSize({width,height:810})
+    assert.ok(await p.getByRole('link',{name:'Search Google Maps',exact:true}).isVisible())
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),String(width))
+  }
+})
