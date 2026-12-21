@@ -173,7 +173,7 @@ test('search, PIN, partial area, multiple terms, clearing, no results and Maps U
   await search.fill('no-such-business & #123')
   await verify(p,[])
   assert.match(await p.locator('article p').innerText(),/business.*PIN.*area.*city.*category/i)
-  const link=new URL(await p.locator('nav a').getAttribute('href'))
+  const link=new URL(await p.getByRole('link',{name:'Search Google Maps'}).getAttribute('href'))
   assert.equal(link.hostname,'www.google.com')
   assert.match(link.searchParams.get('query'),/no-such-business & #123.*Gym.*Jaipur/)
   await search.fill('')
@@ -286,6 +286,10 @@ test('mobile touch controls, all city totals and responsive layout',async t=>{
   await verify(p,ajmer.filter(x=>x.basis==='Cafe profile'))
   for(const width of [320,375,390,430,768,1024,1440]){
     await p.setViewportSize({width,height:810})
+    const github=p.getByRole('link',{name:'View source on GitHub'})
+    assert.ok(await github.isVisible())
+    assert.equal(await github.getAttribute('href'),'https://github.com/notkshitij/GullyPop')
+    assert.equal(await github.getAttribute('target'),'_blank')
     assert.ok(await p.getByRole('link',{name:'Search Google Maps',exact:true}).isVisible())
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),String(width))
   }

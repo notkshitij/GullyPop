@@ -1,6 +1,6 @@
 import {educationListing} from './education'
 import {useMemo,useEffect,useState,useRef} from 'react'
-import {School,GraduationCap,Landmark,Coffee,Dumbbell,Utensils,ArrowUpRight,Bookmark,Download,Building2,MapPin,Shapes,Search} from 'lucide-react'
+import {CodeXml,School,GraduationCap,Landmark,Coffee,Dumbbell,Utensils,ArrowUpRight,Bookmark,Download,Building2,MapPin,Shapes,Search} from 'lucide-react'
 
 type Business={code?:string,provider?:string,license?:string,city:string,seating?:boolean,basis:string,location:string,swiggy:string,zomato:string,kind:string,category:string,name:string,area:string,address:string,maps:string,source:string}
 const education = ['School','College','University']
@@ -107,6 +107,7 @@ export default function App(){
  <nav><strong><img src="/finder.svg" alt=""/>Business Finder</strong>
  <button aria-pressed={!only} onClick={()=>{reset();show(false)}}><em>Explore</em></button>
  <button aria-pressed={only} onClick={()=>{reset();show(true)}}><em>Saved ({savedCount})</em></button>
+ <a className="github" href="https://github.com/notkshitij/GullyPop" target="_blank" rel="noreferrer" aria-label="View source on GitHub" title="View source on GitHub"><CodeXml/><span>GitHub</span></a>
  <a href={mapsSearch} target="_blank" rel="noreferrer" aria-label="Search Google Maps"><span>Search Google Maps</span> <ArrowUpRight/></a></nav>
  <header>
  <div><i/> {city==='All Rajasthan'?city:'Rajasthan / '+city}</div>

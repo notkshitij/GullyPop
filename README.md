@@ -1,4 +1,20 @@
-# React + TypeScript + Vite
+# GullyPop · Business Finder
+
+Search Rajasthan businesses and education listings, bookmark results locally and export filtered CSV files.
+
+## Licensing
+
+The [MIT license](LICENSE) covers only the original application code, scripts and tests. It does not relicense the datasets, artwork or third-party components.
+
+- [Education records](public/education-credits.txt) retain their source terms, including ODbL for the school subset.
+- [Overture Places](public/places-licenses.txt) and other business records retain their original terms. Check provider, license and source fields before reuse. IndiaRestros listings include some OpenStreetMap data © OpenStreetMap contributors under ODbL 1.0.
+- The same data terms apply to CSV exports.
+
+## Development
+
+Run `npm ci` and `npm run dev`. Use `npm run build` to generate `dist/`. See [browser tests](tests/README.md).
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
