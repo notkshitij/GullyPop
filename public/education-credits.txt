@@ -1,0 +1,37 @@
+Rajasthan education directory
+
+Schools: Government of India UDISE+ 2026-27 via David Christopher Nelson
+https://github.com/DavidChristopherNelson/india-school-coordinates
+September 2026 snapshot. Only records marked Operational. Coordinates are often older.
+The school subset and adaptations are available under ODbL 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+Download /education.json and select numeric UDISE codes. Keep this attribution when redistributing.
+
+Colleges (C-) and universities (U-): AISHE via Arpit Agarwala
+https://github.com/arpitagarwala/indian-institutions-data
+State filtered to Rajasthan. Standalone institutes are not included.
+Fields in education.json: institutional code, name, district, locality/address,
+postal code, coordinates, management or institution type. District labels normalized.
+Source districts may reflect older boundaries. No independent operating status check.
+
+MIT License
+
+Copyright (c) 2026 Arpit Agarwala 
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

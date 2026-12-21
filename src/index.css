@@ -202,3 +202,16 @@ header{gap:clamp(14px,3vw,50px)}
 @media(max-width:355px){nav strong img{display:none}}
 @media(max-width:700px){nav{flex-wrap:wrap;min-height:62px;height:auto;padding-block:10px}}
 section label:has(:focus-visible) svg:first-child{outline:2px solid #c93229;outline-offset:3px}
+
+.city-totals{flex-wrap:wrap;row-gap:8px}
+@media(max-width:1250px){
+ header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px}
+ .city-totals{grid-column:1/-1;justify-content:space-between}
+ .city-totals li+li{margin:0;padding:0;border:0}
+}
+@media(max-width:800px){
+ .city-totals{display:grid;grid-template-columns:repeat(3,auto)}
+}
+@media(max-width:540px){
+ .city-totals{grid-template-columns:repeat(2,auto)}
+}

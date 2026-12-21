@@ -7,7 +7,10 @@ import {pathToFileURL} from 'node:url'
 import {createServer, preview} from 'vite'
 const external=process.env.PLAYWRIGHT_CORE_PATH
 const {chromium}=await import(external ? pathToFileURL(external).href : 'playwright-core')
-const data=JSON.parse(fs.readFileSync('public/directory.json','utf8'))
+import {educationListing} from '../src/education.ts'
+const edu=JSON.parse(fs.readFileSync('public/education.json','utf8')).map(educationListing)
+const original=JSON.parse(fs.readFileSync('public/directory.json','utf8'))
+const data=original.concat(edu)
 const ajmer=data.filter(x=>x.city==='Ajmer')
 const key='jaipur-restaurants'
 let server,browser,origin
@@ -35,6 +38,7 @@ async function page(t,init,options={},response){
   p.on('pageerror',e=>errors.push(e.message))
   p.setDefaultTimeout(6000)
   if(init)await p.addInitScript(init)
+  if(response)await p.route('**/education.json',r=>r.fulfill({json:[]}))
   if(response)await p.route('**/directory.json',route=>route.fulfill(response))
   await p.goto(origin)
   if(!response)await p.locator('article .map').first().waitFor({state:'attached'})
@@ -66,12 +70,12 @@ async function checkExport(p,expected,name){
   const file=await download(p)
   assert.equal(file.name,name)
   assert.equal(file.rows.length,expected.length)
-  const onlyGyms=expected.every(x=>x.category==='Gym')
+  const onlyGyms=expected.every(x=>x.category==='Gym'||x.code)
   assert.equal(file.header.length,onlyGyms?12:15)
   const safe=s=>/^\s*[=+@-]/.test(s)?"'"+s:s
   expected.forEach((x,i)=>{
     const fields=[x.name,x.category,x.area,x.address,x.city,x.maps,x.source,x.location,x.kind,x.basis]
-    if(!onlyGyms)fields.push(x.category==='Gym'?'':x.seating?'Yes':'Unknown',x.swiggy,x.zomato)
+    if(!onlyGyms)fields.push(x.category==='Gym'||x.code?'':x.seating?'Yes':'Unknown',x.swiggy,x.zomato)
     fields.push(x.provider||'',x.license||'')
     assert.deepEqual(file.rows[i],fields.map(safe))
   })
@@ -85,9 +89,9 @@ test('Ajmer totals, no intermediate counts even with motion, and 13 cafe profile
   })
   await field(p,'City').selectOption('Ajmer')
   await p.waitForTimeout(500)
-  assert.equal(ajmer.length,677)
-  assert.deepEqual(await p.evaluate(()=>[...new Set(window.counts)]),['677 listings'])
-  assert.deepEqual(await p.locator('.city-totals b').allTextContents(),['452','202','23'])
+  assert.equal(ajmer.filter(x=>!x.code).length,677)
+  assert.deepEqual(await p.evaluate(()=>[...new Set(window.counts)]),[ajmer.length.toLocaleString('en-IN')+' listings'])
+  assert.deepEqual((await p.locator('.city-totals b').allTextContents()).slice(0,3),['452','202','23'])
   await field(p,'Category').selectOption('Cafe')
   await p.getByText('Cafe profiles',{exact:true}).click()
   const cafes=ajmer.filter(x=>x.basis==='Cafe profile'&&x.category==='Cafe')
@@ -117,7 +121,10 @@ const modes={
  'Pins only':x=>x.location==='Pin',
  'Swiggy matches':x=>x.swiggy,
  'Zomato links':x=>x.zomato,
- 'Both platforms':x=>x.zomato&&x.swiggy
+ 'Both platforms':x=>x.zomato&&x.swiggy,
+ 'UDISE+':x=>x.basis==='UDISE+',
+ 'AISHE':x=>x.basis==='AISHE',
+ 'Map searches':x=>x.location==='Search'
 }
 test('every available listing filter crossed with each category, statewide and Ajmer',async t=>{
   const p=await page(t)
@@ -128,7 +135,7 @@ test('every available listing filter crossed with each category, statewide and A
       const expected=(city==='Ajmer'?ajmer:data).filter(x=>!category||x.category===category)
       const buttons=p.locator('.sources button')
       const names=await buttons.allTextContents()
-      assert.deepEqual(names,category==='Gym'?['All listings','Gym profiles','Overture Places','Pins only']:Object.keys(modes))
+      assert.deepEqual(names,category==='Gym'?['All listings','Gym profiles','Overture Places','Pins only']:Object.keys(modes).slice(0,category?-3:undefined))
       for(const [i,name] of names.entries()){
         await buttons.nth(i).click()
         assert.equal(await buttons.nth(i).getAttribute('aria-pressed'),'true')
@@ -239,7 +246,8 @@ test('links, map IDs and pin coordinates across the dataset',()=>{
       const coords=m.searchParams.get('query').split(',').map(Number)
       assert.equal(coords.length,2)
       assert.ok(coords[0]>23&&coords[0]<30.3&&coords[1]>69.4&&coords[1]<78.4)
-    }else assert.match(m.searchParams.get('query_place_id')||m.searchParams.get('cid'),/^(Ch[\w-]+|\d+)$/)
+    }else if(r.location==='Search')assert.ok(decodeURIComponent(m.searchParams.get('query').replaceAll('%','%25')).includes(r.name))
+    else assert.match(m.searchParams.get('query_place_id')||m.searchParams.get('cid'),/^(Ch[\w-]+|\d+)$/)
     assert.equal(new URL(r.source).protocol,'https:')
     if(r.swiggy)assert.equal(new URL(r.swiggy).origin,'https://www.swiggy.com')
     if(r.zomato)assert.equal(new URL(r.zomato).origin,'https://www.zomato.com')
@@ -270,7 +278,7 @@ test('mobile touch controls, all city totals and responsive layout',async t=>{
     await city.selectOption(name)
     const list=data.filter(x=>x.city===name)
     assert.equal(await count(p).innerText(),list.length.toLocaleString('en-IN'))
-    assert.deepEqual(await p.locator('.city-totals b').allTextContents(),['Restaurant','Cafe','Gym'].map(c=>list.filter(x=>x.category===c).length.toLocaleString('en-IN')))
+    assert.deepEqual(await p.locator('.city-totals b').allTextContents(),['Restaurant','Cafe','Gym','School','College','University'].map(c=>list.filter(x=>x.category===c).length.toLocaleString('en-IN')))
   }
   await city.selectOption('Ajmer')
   await field(p,'Category').selectOption('Cafe')
@@ -281,4 +289,38 @@ test('mobile touch controls, all city totals and responsive layout',async t=>{
     assert.ok(await p.getByRole('link',{name:'Search Google Maps',exact:true}).isVisible())
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),String(width))
   }
+})
+
+test('education counts, district, PIN, code, maps, saved schools and institution exports', async t=>{
+  const p=await page(t)
+  assert.equal(new Set(edu.map(x=>x.code)).size,111699)
+  for(const [category,total,file] of [['School',106920,'schools'],['College',4683,'colleges'],['University',96,'universities']]){
+    await field(p,'Category').selectOption(category)
+    const group=edu.filter(x=>x.category===category)
+    assert.equal(group.length,total)
+    await verify(p,group)
+    await checkExport(p,group,'Rajasthan-'+file+'.csv')
+    for(const button of await p.locator('.sources button').all()){
+      const label=await button.innerText()
+      await button.click()
+      await verify(p,group.filter(modes[label]))
+    }
+  }
+  await field(p,'City').selectOption('Jaipur')
+  await field(p,'Search').fill('poornima')
+  const match=edu.filter(x=>x.code==='U-0752')
+  await verify(p,match)
+  assert.equal(await maps(p).first().innerText(),'Maps search ↗')
+  await field(p,'Search').fill('303805')
+  await field(p,'Category').selectOption('School')
+  await field(p,'Search area').fill('Kheravadi')
+  const school=edu.filter(x=>x.code==='08120614102')
+  assert.ok((await maps(p).evaluateAll(as=>as.map(a=>a.href))).includes(school[0].maps))
+  await field(p,'Search').fill(school[0].code)
+  await verify(p,school)
+  await p.locator('article button').first().click()
+  await p.reload()
+  await maps(p).first().waitFor()
+  await p.locator('nav button').last().click()
+  await verify(p,school)
 })
